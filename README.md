@@ -53,13 +53,42 @@ Resolve `IGeofence` from dependency injection, or use `Geofence.Current` after `
 | **Transitions** | `Transition` event; `Raise()` for tests / samples |
 | **Dwell** | `NotifyOnDwell` + `Dwell` |
 
+## Permissions
+
+### Android
+
+Add to `Platforms/Android/AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+```
+
+1.0 Android is in-memory + `Raise()` (no Play Services GeofencingClient). Still declare location so a later OS-backed implementation and the sample can request it. Do not hide background location.
+
+### iOS
+
+Add to `Platforms/iOS/Info.plist`:
+
+```xml
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>This app monitors geofences while you use it.</string>
+<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+<string>This app monitors geofences when the app is in the background.</string>
+<key>UIBackgroundModes</key>
+<array>
+	<string>location</string>
+</array>
+```
+
+`CLCircularRegion` monitoring needs Always authorization for background enter/exit.
+
 ## Platform notes
 
 **1.0 Android** — in-memory register + `Raise()` for samples. Does not take a Play Services GeofencingClient dependency.
 
 **iOS** — `CLCircularRegion` (20-region cap applied on all platforms).
-
-Needs location permission. Do not hide background location.
 
 | | Notes |
 | --- | --- |
@@ -83,7 +112,7 @@ dotnet build samples/Plugin.Maui.Geofence.Sample/Plugin.Maui.Geofence.Sample.csp
 dotnet pack src/Plugin.Maui.Geofence/Plugin.Maui.Geofence.csproj -c Release -o artifacts
 ```
 
-The `.nupkg` is written to `artifacts/Plugin.Maui.Geofence.1.0.0.nupkg`. CI publishes to nuget.org and GitHub Packages.
+The `.nupkg` is written to `artifacts/Plugin.Maui.Geofence.1.0.1.nupkg`. CI publishes to nuget.org and GitHub Packages.
 
 ## License
 

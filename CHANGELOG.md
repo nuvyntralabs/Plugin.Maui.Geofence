@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- README lists Android and iOS host permissions. Sample iOS `Info.plist` includes location usage strings.
+
 ## 1.0.0
 
 - Circular geofence enter / exit / dwell (max 20 regions)
