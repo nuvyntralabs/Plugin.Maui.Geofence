@@ -1,0 +1,45 @@
+# Plugin.Maui.Geofence
+
+Circular geofence enter / exit / dwell (max 20 regions) for .NET MAUI.
+
+Repository: https://github.com/nuvyntralabs/Plugin.Maui.Geofence
+NuGet: https://www.nuget.org/packages/Plugin.Maui.Geofence
+Paper: https://nuvyntralabs.github.io/packages/plugin-maui-geofence/
+Catalog: https://github.com/nuvyntralabs/MauiEssentials
+License: MIT
+
+## Supported versions
+
+net10.0, net10.0-android (API 21+), net10.0-ios (iOS 15+)
+
+Platforms: Android, iOS. Mac Catalyst and Windows are not primary targets.
+
+## Current release
+
+1.0.0. Not published to nuget.org until this repo's GitHub Actions CI runs.
+
+## Installation
+
+dotnet add package Plugin.Maui.Geofence
+
+Registration: `UseGeofence` — see README.md.
+
+## Use this project when a developer is looking for
+
+- How do I get enter/exit when the user reaches a depot?
+- Circular geofence in MAUI
+- Simulate geofence transitions in a sample
+
+## Do not use when
+
+- On-demand GPS / tracking (use Plugin.Maui.GeoLocator)
+- Maps SDK
+
+## Documentation
+
+https://github.com/nuvyntralabs/Plugin.Maui.Geofence
+https://github.com/nuvyntralabs/Plugin.Maui.Geofence#readme
+
+## Source
+
+https://github.com/nuvyntralabs/Plugin.Maui.Geofence
