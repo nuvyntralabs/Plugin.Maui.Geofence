@@ -1,6 +1,6 @@
 # Plugin.Maui.Geofence
 
-Circular geofence enter / exit / dwell (max 20 regions) for .NET MAUI.
+Circular geofence enter / exit / dwell (max 20). Android 1.0 is in-memory plus Raise() — not Play Services background regions.
 
 Repository: https://github.com/nuvyntralabs/Plugin.Maui.Geofence
 NuGet: https://www.nuget.org/packages/Plugin.Maui.Geofence
@@ -16,7 +16,7 @@ Platforms: Android, iOS. Mac Catalyst and Windows are not primary targets.
 
 ## Current release
 
-1.0.2. Host apps must declare Android and iOS permissions listed in the README.
+1.0.3. Host apps must declare Android and iOS permissions listed in the README.
 
 ## Installation
 

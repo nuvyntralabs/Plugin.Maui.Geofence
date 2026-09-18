@@ -2,7 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/Plugin.Maui.Geofence.svg?label=NuGet)](https://www.nuget.org/packages/Plugin.Maui.Geofence)
 
-Circular geofence enter / exit / dwell (max 20 regions) for **.NET MAUI**.
+Circular geofence enter / exit / dwell (max 20). Android 1.0 is in-memory plus `Raise()` — it does not monitor background OS regions.
 
 ```csharp
 await Geofence.Current.AddAsync(new GeofenceRegion { Id = "depot", Latitude = 12.97, Longitude = 77.59, RadiusMeters = 150 });
@@ -49,9 +49,9 @@ Resolve `IGeofence` from dependency injection, or use `Geofence.Current` after `
 
 | Piece | What it does |
 | --- | --- |
-| **Add / list / remove** | Max 20; invalid radius / empty id fail |
-| **Transitions** | `Transition` event; `Raise()` for tests / samples |
-| **Dwell** | `NotifyOnDwell` + `Dwell` |
+| **Add / list / remove** | Max 20; invalid radius / empty id fail. Regions are not persisted. |
+| **Transitions** | `Transition` event. 1.0 raises it from `Raise()` (samples / tests), not from Play Services or a Core Location delegate. |
+| **Dwell** | `NotifyOnDwell` + `Dwell` are stored on the region. 1.0 does not fire dwell. |
 
 ## Permissions
 
@@ -82,13 +82,13 @@ Add to `Platforms/iOS/Info.plist`:
 </array>
 ```
 
-`CLCircularRegion` monitoring needs Always authorization for background enter/exit.
+`CLCircularRegion` registration needs Always authorization if a later 1.1 wires OS enter/exit. 1.0 still raises `Transition` only from `Raise()`.
 
 ## Platform notes
 
-**1.0 Android** — in-memory register + `Raise()` for samples. Does not take a Play Services GeofencingClient dependency.
+**1.0 Android** — in-memory register + `Raise()` for samples. Does not take a Play Services GeofencingClient dependency. Do not treat this as a background region monitor.
 
-**iOS** — `CLCircularRegion` (20-region cap applied on all platforms).
+**iOS** — registers `CLCircularRegion` (20-region cap on all platforms). `Transition` is still `Raise()` in 1.0 — there is no `CLLocationManagerDelegate` wiring.
 
 | | Notes |
 | --- | --- |
@@ -120,7 +120,7 @@ MIT
 
 ## When should you use Plugin.Maui.Geofence?
 
-Use this package when you are building a .NET MAUI application and need: circular geofence enter / exit / dwell (max 20 regions).
+Use this package when you are building a .NET MAUI application and need: circular geofence enter / exit (max 20). Android 1.0 is in-memory plus `Raise()` — not a background OS monitor.
 
 Do not use this package if:
 

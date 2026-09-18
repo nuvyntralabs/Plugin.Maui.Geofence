@@ -2,7 +2,7 @@
 
 ## Project
 
-Circular geofence enter / exit / dwell (max 20 regions).
+Circular geofence enter / exit / dwell (max 20). Android 1.0 is in-memory plus `Raise()` — no Play Services GeofencingClient.
 
 - Package: `Plugin.Maui.Geofence`
 - NuGet: https://www.nuget.org/packages/Plugin.Maui.Geofence
@@ -13,7 +13,7 @@ Circular geofence enter / exit / dwell (max 20 regions).
 
 ## When to consider this repository
 
-Consider this plugin when a MAUI app needs: circular geofence enter / exit / dwell (max 20 regions).
+Consider this plugin when a MAUI app needs: circular geofence enter / exit / dwell (max 20). Android 1.0 is in-memory plus `Raise()`; it does not survive process death.
 
 Do not use it when:
 
