@@ -17,7 +17,7 @@
     <AssemblyName>Plugin.Maui.Geofence</AssemblyName>
     <PackageId>Plugin.Maui.Geofence</PackageId>
     <Title>.NET MAUI Geofence</Title>
-    <Description>Circular geofence enter / exit / dwell (max 20). Android 1.0 is in-memory plus Raise(); no Play Services GeofencingClient.</Description>
+    <Description>Circular geofence enter / exit / dwell (max 20). Android uses Play Services GeofencingClient; regions persist across process death.</Description>
     <Authors>Niladri</Authors>
     <Company>MauiEssentials</Company>
     <Copyright>Copyright © 2026 Niladri</Copyright>
@@ -31,12 +31,15 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <Version>1.0.3</Version>
+    <Version>1.1.0</Version>
     <IsPackable>true</IsPackable>
     <PackageOutputPath>$(MSBuildThisFileDirectory)..\..\artifacts</PackageOutputPath>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <PackageReference Include="Xamarin.GooglePlayServices.Location" Version="121.3.0.6" />
   </ItemGroup>
 
   <ItemGroup>

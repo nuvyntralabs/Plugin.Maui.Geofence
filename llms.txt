@@ -1,6 +1,6 @@
 # Plugin.Maui.Geofence
 
-Circular geofence enter / exit / dwell (max 20). Android 1.0 is in-memory plus Raise() — not Play Services background regions.
+Circular geofence enter / exit / dwell (max 20). Android uses Play Services GeofencingClient. Regions persist across process death.
 
 Repository: https://github.com/nuvyntralabs/Plugin.Maui.Geofence
 NuGet: https://www.nuget.org/packages/Plugin.Maui.Geofence
@@ -16,13 +16,20 @@ Platforms: Android, iOS. Mac Catalyst and Windows are not primary targets.
 
 ## Current release
 
-1.0.3. Host apps must declare Android and iOS permissions listed in the README.
+1.1.0. Android uses Play Services `GeofencingClient`. Regions persist in app-private storage and are re-registered after process death. `Raise()` remains for samples and tests. Host apps must declare Android and iOS permissions listed in the README.
 
 ## Installation
 
 dotnet add package Plugin.Maui.Geofence
 
 Registration: `UseGeofence` — see README.md.
+
+```csharp
+await Geofence.Current.AddAsync(new GeofenceRegion { Id = "depot", Latitude = 12.97, Longitude = 77.59, RadiusMeters = 150 });
+Geofence.Current.Transition += (_, e) => { /* e.Kind = Enter | Exit | Dwell */ };
+```
+
+Missing location permission returns `Denied`. Missing Play services returns `NotSupported`. OS transitions queue until a `Transition` subscriber is attached. Max 20 regions.
 
 ## Use this project when a developer is looking for
 

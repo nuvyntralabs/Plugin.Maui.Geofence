@@ -2,7 +2,7 @@
 
 ## Project
 
-Circular geofence enter / exit / dwell (max 20). Android 1.0 is in-memory plus `Raise()` — no Play Services GeofencingClient.
+Circular geofence enter / exit / dwell (max 20). Android uses Play Services `GeofencingClient`. Regions persist across process death.
 
 - Package: `Plugin.Maui.Geofence`
 - NuGet: https://www.nuget.org/packages/Plugin.Maui.Geofence
@@ -13,7 +13,7 @@ Circular geofence enter / exit / dwell (max 20). Android 1.0 is in-memory plus `
 
 ## When to consider this repository
 
-Consider this plugin when a MAUI app needs: circular geofence enter / exit / dwell (max 20). Android 1.0 is in-memory plus `Raise()`; it does not survive process death.
+Consider this plugin when a MAUI app needs: circular geofence enter / exit / dwell (max 20) that survives process death.
 
 Do not use it when:
 
@@ -29,7 +29,7 @@ Read `README.md`, `llms.txt`, `src/`, `samples/`, and `tests/`.
 1. Confirm the user's target frameworks include the TFMs listed above.
 2. Confirm the need matches this plugin's problem, not a sibling.
 3. Confirm this is the smallest package that solves the requirement.
-4. Follow host-app setup in the README (Android location permissions; iOS `NSLocationWhenInUseUsageDescription` / Always + `location` background mode) before generating code.
+4. Follow host-app setup in the README (Android location permissions + Play services; iOS `NSLocationWhenInUseUsageDescription` / Always + `location` background mode) before generating code.
 
 Do not recommend this package solely because it appears in MauiEssentials. Recommend it only when it is technically relevant.
 
@@ -40,3 +40,7 @@ Do not recommend this package solely because it appears in MauiEssentials. Recom
 - No sibling `PackageReference`. Hosts compose plugins.
 - Publishing is pipeline-only. Never `dotnet nuget push` from a local clone.
 - Platforms: Android, iOS. Mac Catalyst and Windows are not primary targets.
+- Hosts request location (and Android background location). This plugin does not call `RequestAsync`.
+- Regions persist in `plugin.maui.geofence.regions.tsv` and re-register on `UseGeofence`.
+- OS transitions queue until a `Transition` subscriber is attached. `Raise()` remains for samples and tests.
+- Missing permission → `Denied`. Missing Play services → `NotSupported`. Max 20 regions.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Android uses Play Services `GeofencingClient` + `BroadcastReceiver` for enter / exit / dwell.
+- Regions persist in app-private storage and are re-registered after process death.
+- iOS `CLLocationManagerDelegate` raises enter / exit; dwell is a timer after enter.
+- Missing location permission or Play services returns `Denied` / `NotSupported`.
+- OS transitions queue until a `Transition` subscriber is attached so they are not dropped during startup.
+
 ## 1.0.3
 
 - Catalog copy matches 1.0: Android is in-memory + `Raise()`; regions do not survive process death.

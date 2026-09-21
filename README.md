@@ -2,7 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/Plugin.Maui.Geofence.svg?label=NuGet)](https://www.nuget.org/packages/Plugin.Maui.Geofence)
 
-Circular geofence enter / exit / dwell (max 20). Android 1.0 is in-memory plus `Raise()` — it does not monitor background OS regions.
+Circular geofence enter / exit / dwell (max 20). Android uses Play Services `GeofencingClient`. Regions persist in app-private storage and are re-registered after process death. `Raise()` still exists for samples and tests.
 
 ```csharp
 await Geofence.Current.AddAsync(new GeofenceRegion { Id = "depot", Latitude = 12.97, Longitude = 77.59, RadiusMeters = 150 });
@@ -49,9 +49,11 @@ Resolve `IGeofence` from dependency injection, or use `Geofence.Current` after `
 
 | Piece | What it does |
 | --- | --- |
-| **Add / list / remove** | Max 20; invalid radius / empty id fail. Regions are not persisted. |
-| **Transitions** | `Transition` event. 1.0 raises it from `Raise()` (samples / tests), not from Play Services or a Core Location delegate. |
-| **Dwell** | `NotifyOnDwell` + `Dwell` are stored on the region. 1.0 does not fire dwell. |
+| **Add / list / remove** | Max 20; invalid radius / empty id fail. Replacing the same id does not consume an extra slot. Zero radius uses `DefaultRadiusMeters`. |
+| **Persist** | App-private TSV (`plugin.maui.geofence.regions.tsv`). `UseGeofence` reloads and re-registers with the OS after process death. |
+| **Transitions** | `Transition` from the OS (Android `GeofencingClient`, iOS `CLCircularRegion`) and from `Raise()`. OS events queue until a subscriber is attached. |
+| **Dwell** | Android uses `GEOFENCE_TRANSITION_DWELL` + loitering delay (minimum 60s). iOS starts a timer after enter and cancels it on exit. |
+| **Typed results** | Missing permission → `Denied`. Missing Play services → `NotSupported`. Do not throw for “user said no”. |
 
 ## Permissions
 
@@ -65,7 +67,7 @@ Add to `Platforms/Android/AndroidManifest.xml`:
 <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 ```
 
-1.0 Android is in-memory + `Raise()` (no Play Services GeofencingClient). Still declare location so a later OS-backed implementation and the sample can request it. Do not hide background location.
+`AddAsync` requires `ACCESS_FINE_LOCATION` (When-In-Use). Background transitions need `ACCESS_BACKGROUND_LOCATION` on Android 10+ and a prominent in-app disclosure (Play policy). The host must request those permissions — this plugin does not. Missing Play services or location permission returns `NotSupported` / `Denied`.
 
 ### iOS
 
@@ -82,13 +84,13 @@ Add to `Platforms/iOS/Info.plist`:
 </array>
 ```
 
-`CLCircularRegion` registration needs Always authorization if a later 1.1 wires OS enter/exit. 1.0 still raises `Transition` only from `Raise()`.
+`CLCircularRegion` background enter/exit needs Always authorization. Denied / Restricted returns `Denied`.
 
 ## Platform notes
 
-**1.0 Android** — in-memory register + `Raise()` for samples. Does not take a Play Services GeofencingClient dependency. Do not treat this as a background region monitor.
+**Android** — Play Services `GeofencingClient` + `BroadcastReceiver`. Regions survive process death in Play services and in the persisted list (`plugin.maui.geofence.regions.tsv`). `Raise()` remains for samples.
 
-**iOS** — registers `CLCircularRegion` (20-region cap on all platforms). `Transition` is still `Raise()` in 1.0 — there is no `CLLocationManagerDelegate` wiring.
+**iOS** — `CLCircularRegion` plus `CLLocationManagerDelegate` for enter / exit. Dwell is a plugin timer after enter (Core Location has no loitering delay).
 
 | | Notes |
 | --- | --- |
@@ -97,7 +99,15 @@ Add to `Platforms/iOS/Info.plist`:
 
 ## Sample
 
-`samples/Plugin.Maui.Geofence.Sample` covers the public API.
+`samples/Plugin.Maui.Geofence.Sample` covers the public API:
+
+- Request When-In-Use location (and Android background location)
+- Add a region at the current fix **or** typed lat/lon + radius
+- List persisted regions (reloaded after process death)
+- Simulate enter / exit / dwell via `Raise()`
+- Remove all
+
+`net10.0` unit tests cover the 21st-region cap, default radius, `Denied` / `NotSupported`, persist/reload, file-store parse, and queued OS transitions.
 
 ```bash
 dotnet build src/Plugin.Maui.Geofence/Plugin.Maui.Geofence.csproj
@@ -112,7 +122,7 @@ dotnet build samples/Plugin.Maui.Geofence.Sample/Plugin.Maui.Geofence.Sample.csp
 dotnet pack src/Plugin.Maui.Geofence/Plugin.Maui.Geofence.csproj -c Release -o artifacts
 ```
 
-The `.nupkg` is written to `artifacts/Plugin.Maui.Geofence.1.0.1.nupkg`. CI publishes to nuget.org and GitHub Packages.
+The `.nupkg` is written to `artifacts/Plugin.Maui.Geofence.1.1.0.nupkg`. CI publishes to nuget.org and GitHub Packages.
 
 ## License
 
@@ -120,7 +130,7 @@ MIT
 
 ## When should you use Plugin.Maui.Geofence?
 
-Use this package when you are building a .NET MAUI application and need: circular geofence enter / exit (max 20). Android 1.0 is in-memory plus `Raise()` — not a background OS monitor.
+Use this package when you are building a .NET MAUI application and need circular geofence enter / exit / dwell (max 20) that survives process death.
 
 Do not use this package if:
 
